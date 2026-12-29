@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mushaf Qiraat</title>
+<style>
+:root{--hijau:#1f4d43;--kertas:#fbfaf6;--tinta:#1c2624;--emas:#c79a3b;--garis:#d8ddd8;--panel:#fff}
+@media (prefers-color-scheme:dark){:root{--hijau:#173a33;--kertas:#101816;--tinta:#e8ece9;--garis:#2b3b37;--panel:#172220}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--kertas);color:var(--tinta);font:16px/1.4 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--hijau);color:#fff;padding:10px 12px;display:flex;gap:8px;align-items:center}
+header b{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+button,select,input{font:inherit;border:1px solid var(--garis);border-radius:8px;padding:8px 12px;background:var(--panel);color:var(--tinta)}
+button{cursor:pointer}
+button.aktif{background:var(--emas);border-color:var(--emas);color:#1c2624}
+main{max-width:720px;margin:0 auto;padding:8px 8px 84px;text-align:center}
+canvas{width:100%;height:auto;background:#fff}
+#status{padding:12px;min-height:1em}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--garis);display:flex;justify-content:center;gap:8px;padding:8px}
+#hal{width:84px;text-align:center}
+dialog{width:min(440px,94vw);max-height:85vh;border:0;border-radius:14px;padding:12px;background:var(--panel);color:var(--tinta)}
+dialog input{width:100%}
+.baris{display:flex;gap:8px;margin-top:6px}
+.baris button{flex:1;text-align:left}
+.baris .hapus{flex:0}
+</style>
+</head>
+<body>
+<header>
+  <button id="bSurah">Surah</button>
+  <b id="judul"></b>
+  <button id="bTandai">Tandai</button>
+  <button id="bDaftar">Penanda</button>
+</header>
+<main>
+  <select id="riwayat" aria-label="Pilih riwayat"></select>
+  <div id="status" role="status">Memuat mushaf…</div>
+  <canvas id="kanvas"></canvas>
+</main>
+<nav>
+  <button id="maju">‹ Lanjut</button>
+  <input id="hal" type="number" min="1" max="604" inputmode="numeric" aria-label="Nomor halaman mushaf">
+  <button id="mundur">Kembali ›</button>
+</nav>
+<dialog id="dlg">
+  <form method="dialog"><button>Tutup</button></form>
+  <input id="cari" placeholder="Cari nama atau nomor surah">
+  <div id="isi"></div>
+</dialog>
+
+<script type="module">
+import * as pdfjs from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
+pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+
+const R2='https://pub-c1b96bfd88524f599978bb01fb2f2059.r2.dev/';
+// Tambah riwayat di sini. selisih = halaman PDF dikurangi halaman mushaf.
+const MUSHAF=[{nama:'Hafs dan Qalun',file:'Mushaf Qalun & Hafs.pdf',selisih:4}];
+const NAMA="Al-Fatihah|Al-Baqarah|Ali 'Imran|An-Nisa'|Al-Ma'idah|Al-An'am|Al-A'raf|Al-Anfal|At-Taubah|Yunus|Hud|Yusuf|Ar-Ra'd|Ibrahim|Al-Hijr|An-Nahl|Al-Isra'|Al-Kahf|Maryam|Taha|Al-Anbiya'|Al-Hajj|Al-Mu'minun|An-Nur|Al-Furqan|Asy-Syu'ara'|An-Naml|Al-Qasas|Al-'Ankabut|Ar-Rum|Luqman|As-Sajdah|Al-Ahzab|Saba'|Fatir|Yasin|As-Saffat|Sad|Az-Zumar|Ghafir|Fussilat|Asy-Syura|Az-Zukhruf|Ad-Dukhan|Al-Jasiyah|Al-Ahqaf|Muhammad|Al-Fath|Al-Hujurat|Qaf|Az-Zariyat|At-Tur|An-Najm|Al-Qamar|Ar-Rahman|Al-Waqi'ah|Al-Hadid|Al-Mujadalah|Al-Hasyr|Al-Mumtahanah|As-Saff|Al-Jumu'ah|Al-Munafiqun|At-Tagabun|At-Talaq|At-Tahrim|Al-Mulk|Al-Qalam|Al-Haqqah|Al-Ma'arij|Nuh|Al-Jinn|Al-Muzzammil|Al-Muddassir|Al-Qiyamah|Al-Insan|Al-Mursalat|An-Naba'|An-Nazi'at|'Abasa|At-Takwir|Al-Infitar|Al-Mutaffifin|Al-Insyiqaq|Al-Buruj|At-Tariq|Al-A'la|Al-Ghasyiyah|Al-Fajr|Al-Balad|Asy-Syams|Al-Lail|Ad-Duha|Asy-Syarh|At-Tin|Al-'Alaq|Al-Qadr|Al-Bayyinah|Az-Zalzalah|Al-'Adiyat|Al-Qari'ah|At-Takasur|Al-'Asr|Al-Humazah|Al-Fil|Quraisy|Al-Ma'un|Al-Kausar|Al-Kafirun|An-Nasr|Al-Lahab|Al-Ikhlas|Al-Falaq|An-Nas".split('|');
+const AWAL=[1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604];
+
+const $=id=>document.getElementById(id);
+const baca=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const simpan=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let r=Math.min(baca('mq-riwayat',0),MUSHAF.length-1), hal=1, pdf, tugas, giliran=0;
+let tanda=baca('mq-tanda',[]);
+
+const namaSurah=p=>{let i=AWAL.findLastIndex(a=>a<=p);return NAMA[i]};
+
+async function buka(){
+  r=+$('riwayat').value; simpan('mq-riwayat',r);
+  pdf=null; $('status').textContent='Memuat mushaf…';
+  try{
+    pdf=await pdfjs.getDocument({url:R2+encodeURIComponent(MUSHAF[r].file),
+      disableAutoFetch:true,disableStream:true,rangeChunkSize:262144}).promise;
+    ke(baca('mq-hal-'+r,1));
+  }catch(e){$('status').textContent='Mushaf gagal dimuat. Periksa internet, lalu muat ulang halaman.';console.error(e)}
+}
+
+async function ke(p){
+  if(!pdf)return;
+  hal=Math.max(1,Math.min(604,Math.round(p)||1));
+  const ini=++giliran;
+  $('hal').value=hal; $('judul').textContent=namaSurah(hal);
+  cekTanda(); simpan('mq-hal-'+r,hal);
+  $('status').textContent='Memuat halaman '+hal+'…';
+  try{
+    const page=await pdf.getPage(hal+MUSHAF[r].selisih);
+    if(ini!==giliran)return;
+    tugas?.cancel();
+    const lebar=Math.min($('kanvas').parentElement.clientWidth,720);
+    const skala=lebar/page.getViewport({scale:1}).width*Math.min(devicePixelRatio*1.5,3);
+    const vp=page.getViewport({scale:skala}), c=document.createElement('canvas');
+    c.width=vp.width; c.height=vp.height;
+    tugas=page.render({canvasContext:c.getContext('2d'),viewport:vp});
+    await tugas.promise;
+    if(ini!==giliran)return;
+    const k=$('kanvas'); k.width=c.width; k.height=c.height; k.getContext('2d').drawImage(c,0,0);
+    $('status').textContent=''; scrollTo(0,0);
+  }catch(e){
+    if(e.name!=='RenderingCancelledException'){$('status').textContent='Halaman gagal dimuat. Coba lagi.';console.error(e)}
+  }
+}
+
+const adaTanda=()=>tanda.some(t=>t.r===r&&t.p===hal);
+function cekTanda(){const a=adaTanda();$('bTandai').textContent=a?'Ditandai':'Tandai';$('bTandai').classList.toggle('aktif',a)}
+$('bTandai').onclick=()=>{
+  tanda=adaTanda()?tanda.filter(t=>!(t.r===r&&t.p===hal)):[...tanda,{r,p:hal}];
+  simpan('mq-tanda',tanda); cekTanda();
+};
+
+function tombol(teks,aksi){const b=document.createElement('button');b.textContent=teks;b.onclick=aksi;return b}
+function baris(...el){const d=document.createElement('div');d.className='baris';d.append(...el);$('isi').append(d)}
+const pergi=p=>{$('dlg').close();ke(p)};
+
+function daftarSurah(){
+  const q=$('cari').value.toLowerCase().replace(/[^a-z0-9]/g,'');
+  $('isi').textContent='';
+  NAMA.forEach((n,i)=>{
+    if(q&&!n.toLowerCase().replace(/[^a-z0-9]/g,'').includes(q)&&String(i+1)!==q)return;
+    baris(tombol(`${i+1}. ${n} (hal. ${AWAL[i]})`,()=>pergi(AWAL[i])));
+  });
+}
+function daftarTanda(){
+  $('isi').textContent='';
+  const milik=tanda.filter(t=>t.r===r).sort((a,b)=>a.p-b.p);
+  if(!milik.length)$('isi').textContent='Belum ada penanda. Ketuk Tandai pada halaman yang ingin disimpan.';
+  milik.forEach(t=>{
+    const x=tombol('Hapus',()=>{tanda=tanda.filter(y=>y!==t);simpan('mq-tanda',tanda);cekTanda();daftarTanda()});
+    x.className='hapus';
+    baris(tombol(`Hal. ${t.p}, ${namaSurah(t.p)}`,()=>pergi(t.p)),x);
+  });
+}
+$('bSurah').onclick=()=>{$('cari').hidden=false;$('cari').value='';daftarSurah();$('dlg').showModal()};
+$('bDaftar').onclick=()=>{$('cari').hidden=true;daftarTanda();$('dlg').showModal()};
+$('cari').oninput=daftarSurah;
+
+$('maju').onclick=()=>ke(hal+1);
+$('mundur').onclick=()=>ke(hal-1);
+$('hal').onchange=e=>ke(+e.target.value);
+addEventListener('keydown',e=>{if($('dlg').open||e.target.tagName!=='BODY')return;if(e.key==='ArrowLeft')ke(hal+1);if(e.key==='ArrowRight')ke(hal-1)});
+let sx,sy;
+$('kanvas').ontouchstart=e=>{sx=e.touches.length===1?e.touches[0].clientX:null;sy=e.touches[0].clientY};
+$('kanvas').ontouchend=e=>{
+  if(sx==null||visualViewport.scale>1.05)return;
+  const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)ke(hal+(dx>0?1:-1));
+};
+
+MUSHAF.forEach((m,i)=>$('riwayat').add(new Option(m.nama,i)));
+$('riwayat').value=r; $('riwayat').onchange=buka;
+buka();
+</script>
+</body>
+</html>
