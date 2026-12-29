@@ -5,44 +5,57 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mushaf Qiraat</title>
 <style>
-:root{--hijau:#1f4d43;--kertas:#fbfaf6;--tinta:#1c2624;--emas:#c79a3b;--garis:#d8ddd8;--panel:#fff}
-@media (prefers-color-scheme:dark){:root{--hijau:#173a33;--kertas:#101816;--tinta:#e8ece9;--garis:#2b3b37;--panel:#172220}}
+:root{color-scheme:light;--hijau:#3d7a22;--garis:#d5d5d5;--tinta:#222}
 *{box-sizing:border-box}
-body{margin:0;background:var(--kertas);color:var(--tinta);font:16px/1.4 system-ui,sans-serif}
-header{position:sticky;top:0;z-index:2;background:var(--hijau);color:#fff;padding:10px 12px;display:flex;gap:8px;align-items:center}
-header b{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-button,select,input{font:inherit;border:1px solid var(--garis);border-radius:8px;padding:8px 12px;background:var(--panel);color:var(--tinta)}
-button{cursor:pointer}
-button.aktif{background:var(--emas);border-color:var(--emas);color:#1c2624}
-main{max-width:720px;margin:0 auto;padding:8px 8px 84px;text-align:center}
-canvas{width:100%;height:auto;background:#fff}
-#status{padding:12px;min-height:1em}
-nav{position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--garis);display:flex;justify-content:center;gap:8px;padding:8px}
-#hal{width:84px;text-align:center}
-dialog{width:min(440px,94vw);max-height:85vh;border:0;border-radius:14px;padding:12px;background:var(--panel);color:var(--tinta)}
-dialog input{width:100%}
-.baris{display:flex;gap:8px;margin-top:6px}
+html,body{height:100%}
+body{margin:0 auto;max-width:720px;display:flex;flex-direction:column;background:#fff;color:var(--tinta);font:16px/1.4 system-ui,sans-serif}
+button,select,input{font:inherit;color:var(--tinta);background:#fff;border:0}
+button{cursor:pointer;min-width:44px;min-height:44px}
+button:disabled{opacity:.3}
+.bar{display:flex;align-items:center;gap:6px;padding:2px 8px}
+.ikon{font-size:22px}
+#riwayat{flex:1;min-width:0;text-align:center;font-weight:700;padding:10px}
+#hal{flex:1;min-width:0;text-align:center;border:1px solid var(--garis);border-radius:22px;padding:8px}
+.info{display:flex;justify-content:space-between;padding:4px 14px;font-size:13px;color:#666;border-bottom:1px solid var(--garis)}
+main{flex:1;overflow:auto;text-align:center}
+canvas{display:block;width:100%;height:auto}
+#status{padding:8px}
+#status:empty{display:none}
+#geser{width:calc(100% - 32px);margin:6px 16px;accent-color:var(--hijau)}
+.bawah{justify-content:space-between;padding-bottom:max(4px,env(safe-area-inset-bottom))}
+#posisi{font-weight:600}
+#bTandai.aktif{color:var(--hijau)}
+dialog{width:min(440px,94vw);max-height:85vh;border:0;border-radius:14px;padding:12px}
+dialog input{width:100%;border:1px solid var(--garis);border-radius:8px;padding:8px}
+.baris{display:flex;gap:8px;border-bottom:1px solid var(--garis)}
 .baris button{flex:1;text-align:left}
 .baris .hapus{flex:0}
 </style>
 </head>
 <body>
-<header>
-  <button id="bSurah">Surah</button>
-  <b id="judul"></b>
-  <button id="bTandai">Tandai</button>
-  <button id="bDaftar">Penanda</button>
-</header>
-<main>
+<div class="bar">
+  <button id="bSurah" class="ikon" aria-label="Daftar surah">☰</button>
   <select id="riwayat" aria-label="Pilih riwayat"></select>
+  <button id="bAtas" class="ikon" aria-label="Ke halaman sampul">⌂</button>
+</div>
+<div class="bar">
+  <button id="bCari" class="ikon" aria-label="Cari surah">🔍</button>
+  <button id="bDaftar" class="ikon" aria-label="Daftar penanda">📖</button>
+  <input id="hal" type="number" min="1" max="604" inputmode="numeric" placeholder="Pindah ke halaman" aria-label="Pindah ke halaman">
+</div>
+<div class="info"><span id="judul"></span><span id="nomor"></span><span id="juz"></span></div>
+<main>
   <div id="status" role="status">Memuat mushaf…</div>
   <canvas id="kanvas"></canvas>
 </main>
-<nav>
-  <button id="maju">‹ Lanjut</button>
-  <input id="hal" type="number" min="1" max="604" inputmode="numeric" aria-label="Nomor halaman mushaf">
-  <button id="mundur">Kembali ›</button>
-</nav>
+<input id="geser" type="range" min="1" max="604" value="1" dir="rtl" aria-label="Geser halaman">
+<div class="bar bawah">
+  <button id="bTandai" class="ikon" aria-label="Tandai halaman">☆</button>
+  <button id="maju" class="ikon" aria-label="Halaman berikutnya">‹</button>
+  <span id="posisi"></span>
+  <button id="mundur" class="ikon" aria-label="Halaman sebelumnya">›</button>
+  <button id="bNaik" class="ikon" aria-label="Ke atas halaman">↑</button>
+</div>
 <dialog id="dlg">
   <form method="dialog"><button>Tutup</button></form>
   <input id="cari" placeholder="Cari nama atau nomor surah">
@@ -55,17 +68,18 @@ pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.1
 
 const R2='https://pub-c1b96bfd88524f599978bb01fb2f2059.r2.dev/';
 // Tambah riwayat di sini. selisih = halaman PDF dikurangi halaman mushaf.
-const MUSHAF=[{nama:'Hafs dan Qalun',file:'Mushaf Qalun & Hafs.pdf',selisih:4}];
+const MUSHAF=[{nama:'Riwayat Hafs dan Qalun',file:'Mushaf Qalun & Hafs.pdf',selisih:4}];
 const NAMA="Al-Fatihah|Al-Baqarah|Ali 'Imran|An-Nisa'|Al-Ma'idah|Al-An'am|Al-A'raf|Al-Anfal|At-Taubah|Yunus|Hud|Yusuf|Ar-Ra'd|Ibrahim|Al-Hijr|An-Nahl|Al-Isra'|Al-Kahf|Maryam|Taha|Al-Anbiya'|Al-Hajj|Al-Mu'minun|An-Nur|Al-Furqan|Asy-Syu'ara'|An-Naml|Al-Qasas|Al-'Ankabut|Ar-Rum|Luqman|As-Sajdah|Al-Ahzab|Saba'|Fatir|Yasin|As-Saffat|Sad|Az-Zumar|Ghafir|Fussilat|Asy-Syura|Az-Zukhruf|Ad-Dukhan|Al-Jasiyah|Al-Ahqaf|Muhammad|Al-Fath|Al-Hujurat|Qaf|Az-Zariyat|At-Tur|An-Najm|Al-Qamar|Ar-Rahman|Al-Waqi'ah|Al-Hadid|Al-Mujadalah|Al-Hasyr|Al-Mumtahanah|As-Saff|Al-Jumu'ah|Al-Munafiqun|At-Tagabun|At-Talaq|At-Tahrim|Al-Mulk|Al-Qalam|Al-Haqqah|Al-Ma'arij|Nuh|Al-Jinn|Al-Muzzammil|Al-Muddassir|Al-Qiyamah|Al-Insan|Al-Mursalat|An-Naba'|An-Nazi'at|'Abasa|At-Takwir|Al-Infitar|Al-Mutaffifin|Al-Insyiqaq|Al-Buruj|At-Tariq|Al-A'la|Al-Ghasyiyah|Al-Fajr|Al-Balad|Asy-Syams|Al-Lail|Ad-Duha|Asy-Syarh|At-Tin|Al-'Alaq|Al-Qadr|Al-Bayyinah|Az-Zalzalah|Al-'Adiyat|Al-Qari'ah|At-Takasur|Al-'Asr|Al-Humazah|Al-Fil|Quraisy|Al-Ma'un|Al-Kausar|Al-Kafirun|An-Nasr|Al-Lahab|Al-Ikhlas|Al-Falaq|An-Nas".split('|');
 const AWAL=[1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,600,600,601,601,601,602,602,602,603,603,603,604,604,604];
 
+const JUZ=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
 const $=id=>document.getElementById(id);
 const baca=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const simpan=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let r=Math.min(baca('mq-riwayat',0),MUSHAF.length-1), hal=1, pdf, tugas, giliran=0;
 let tanda=baca('mq-tanda',[]);
 
-const namaSurah=p=>{let i=AWAL.findLastIndex(a=>a<=p);return NAMA[i]};
+const namaSurah=p=>{if(p<1)return 'Halaman depan';let i=AWAL.findLastIndex(a=>a<=p);return NAMA[i]};
 
 async function buka(){
   r=+$('riwayat').value; simpan('mq-riwayat',r);
@@ -73,17 +87,19 @@ async function buka(){
   try{
     pdf=await pdfjs.getDocument({url:R2+encodeURIComponent(MUSHAF[r].file),
       disableAutoFetch:true,disableStream:true,rangeChunkSize:262144}).promise;
-    ke(baca('mq-hal-'+r,1));
+    ke(1-MUSHAF[r].selisih);
   }catch(e){$('status').textContent='Mushaf gagal dimuat. Periksa internet, lalu muat ulang halaman.';console.error(e)}
 }
 
 async function ke(p){
   if(!pdf)return;
-  hal=Math.max(1,Math.min(604,Math.round(p)||1));
+  hal=Math.max(1-MUSHAF[r].selisih,Math.min(604,Math.round(p)));
   const ini=++giliran;
-  $('hal').value=hal; $('judul').textContent=namaSurah(hal);
-  cekTanda(); simpan('mq-hal-'+r,hal);
-  $('status').textContent='Memuat halaman '+hal+'…';
+  $('hal').value=''; $('geser').value=Math.max(1,hal);
+  $('nomor').textContent=hal<1?'':hal; $('posisi').textContent=hal<1?'Sampul':hal+' dari 604';
+  $('juz').textContent=hal<1?'':'Juz '+(JUZ.filter(a=>a<=hal).length); $('bTandai').disabled=hal<1; $('judul').textContent=namaSurah(hal);
+  cekTanda();
+  $('status').textContent='Memuat halaman…';
   try{
     const page=await pdf.getPage(hal+MUSHAF[r].selisih);
     if(ini!==giliran)return;
@@ -96,14 +112,14 @@ async function ke(p){
     await tugas.promise;
     if(ini!==giliran)return;
     const k=$('kanvas'); k.width=c.width; k.height=c.height; k.getContext('2d').drawImage(c,0,0);
-    $('status').textContent=''; scrollTo(0,0);
+    $('status').textContent=''; document.querySelector('main').scrollTo(0,0);
   }catch(e){
     if(e.name!=='RenderingCancelledException'){$('status').textContent='Halaman gagal dimuat. Coba lagi.';console.error(e)}
   }
 }
 
 const adaTanda=()=>tanda.some(t=>t.r===r&&t.p===hal);
-function cekTanda(){const a=adaTanda();$('bTandai').textContent=a?'Ditandai':'Tandai';$('bTandai').classList.toggle('aktif',a)}
+function cekTanda(){const a=adaTanda();$('bTandai').textContent=a?'★':'☆';$('bTandai').classList.toggle('aktif',a)}
 $('bTandai').onclick=()=>{
   tanda=adaTanda()?tanda.filter(t=>!(t.r===r&&t.p===hal)):[...tanda,{r,p:hal}];
   simpan('mq-tanda',tanda); cekTanda();
@@ -124,7 +140,7 @@ function daftarSurah(){
 function daftarTanda(){
   $('isi').textContent='';
   const milik=tanda.filter(t=>t.r===r).sort((a,b)=>a.p-b.p);
-  if(!milik.length)$('isi').textContent='Belum ada penanda. Ketuk Tandai pada halaman yang ingin disimpan.';
+  if(!milik.length)$('isi').textContent='Belum ada penanda. Ketuk ☆ pada halaman yang ingin disimpan.';
   milik.forEach(t=>{
     const x=tombol('Hapus',()=>{tanda=tanda.filter(y=>y!==t);simpan('mq-tanda',tanda);cekTanda();daftarTanda()});
     x.className='hapus';
@@ -134,10 +150,15 @@ function daftarTanda(){
 $('bSurah').onclick=()=>{$('cari').hidden=false;$('cari').value='';daftarSurah();$('dlg').showModal()};
 $('bDaftar').onclick=()=>{$('cari').hidden=true;daftarTanda();$('dlg').showModal()};
 $('cari').oninput=daftarSurah;
+$('bCari').onclick=()=>{$('bSurah').click();$('cari').focus()};
+$('bAtas').onclick=()=>ke(1-MUSHAF[r].selisih);
+$('bNaik').onclick=()=>document.querySelector('main').scrollTo({top:0,behavior:'smooth'});
+$('geser').oninput=e=>{$('posisi').textContent=e.target.value+' dari 604'};
+$('geser').onchange=e=>ke(+e.target.value);
 
 $('maju').onclick=()=>ke(hal+1);
 $('mundur').onclick=()=>ke(hal-1);
-$('hal').onchange=e=>ke(+e.target.value);
+$('hal').onchange=e=>{if(e.target.value)ke(Math.max(1,+e.target.value))};
 addEventListener('keydown',e=>{if($('dlg').open||e.target.tagName!=='BODY')return;if(e.key==='ArrowLeft')ke(hal+1);if(e.key==='ArrowRight')ke(hal-1)});
 let sx,sy;
 $('kanvas').ontouchstart=e=>{sx=e.touches.length===1?e.touches[0].clientX:null;sy=e.touches[0].clientY};
