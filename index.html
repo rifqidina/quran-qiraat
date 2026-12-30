@@ -567,7 +567,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   #progresBox .prog .aksi-kartu > button { margin: 0; height: 40px; min-height: 40px; padding: 0 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; line-height: 1; font-weight: 600; }
   /* Popup menu, hapus progres, dan target khatam */
   #dlg.rapi { width: min(380px, calc(100vw - 32px)); max-height: 90vh; padding: 24px; border-radius: 28px; overflow-y: auto; }
-  #dlg.rapi form { display: flex; justify-content: flex-end; }
+  #dlg.rapi form { display: flex; justify-content: flex-end; align-items: center; gap: 12px; }
+  #judulDlg { flex: 1; min-width: 0; font-size: 20px; line-height: 1.35; font-weight: 700; }
   #dlg.rapi form button { min-height: 36px; padding: 0 16px; border: 0; border-radius: 9999px; background: #F3F2EF; font-size: 13px; font-weight: 600; }
   #dlg.rapi #isi h3 { margin: 8px 0 6px; font-size: 20px; line-height: 1.35; }
   #dlg.rapi #isi p { margin: 0 0 14px; font-size: 14px; line-height: 1.55; }
@@ -940,12 +941,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 <dialog id="loncat">
   <button id="bSurah">Surah</button>
   <button id="bJuz">Juz</button>
-  <button id="bPindah">Halaman / Ayat</button>
+  <button id="bPindah">Buka halaman</button>
   <button id="bDaftar">Daftar penanda</button>
 </dialog>
 
 <dialog id="dlg">
-  <form method="dialog"><button>Tutup</button></form>
+  <form method="dialog"><b id="judulDlg"></b><button>Tutup</button></form>
   <div id="isi"></div>
 </dialog>
 
@@ -1503,7 +1504,7 @@ function el(tag,prop){return Object.assign(document.createElement(tag),prop)}
 function baris(...x){const d=el('div',{className:'baris'});d.append(...x);$('isi').append(d)}
 const tombol=(t,f)=>el('button',{textContent:t,onclick:f});
 const pergi=p=>{$('dlg').close();ke(p)};
-const tampil=()=>{$('dlg').classList.add('rapi');if(!$('dlg').open)$('dlg').showModal()};
+const tampil=(judul='')=>{$('judulDlg').textContent=judul;$('dlg').classList.add('rapi');if(!$('dlg').open)$('dlg').showModal()};
 const bersih=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
 
 $('bSurah').onclick=()=>{
@@ -1511,26 +1512,15 @@ $('bSurah').onclick=()=>{
   const isi=()=>{const q=bersih(cari.value);daftar.textContent='';NAMA.forEach((n,i)=>{
     if(q&&!bersih(n).includes(q)&&String(i+1)!==q)return;
     const d=el('div',{className:'baris'});d.append(tombol(`${i+1}. ${n} (hal. ${AWAL[i]})`,()=>pergi(AWAL[i])));daftar.append(d)})};
-  cari.oninput=isi; $('isi').replaceChildren(cari,daftar); isi(); tampil();
+  cari.oninput=isi; $('isi').replaceChildren(cari,daftar); isi(); tampil('Daftar surah');
 };
-$('bJuz').onclick=()=>{$('isi').textContent='';JUZ.forEach((p,i)=>baris(tombol(`Juz ${i+1} (hal. ${p})`,()=>pergi(p))));tampil()};
+$('bJuz').onclick=()=>{$('isi').textContent='';JUZ.forEach((p,i)=>baris(tombol(`Juz ${i+1} (hal. ${p})`,()=>pergi(p))));tampil('Daftar juz')};
 $('bPindah').onclick=()=>{
   const h=el('input',{id:'iHal',type:'number',min:1,max:604,inputMode:'numeric',placeholder:'1 - 604'});
-  const sr=el('select',{id:'iSur'}), ay=el('input',{id:'iAyat',type:'number',min:1,inputMode:'numeric',placeholder:'Contoh: 255'}), info=el('p');
-  NAMA.forEach((n,i)=>sr.append(el('option',{value:i+1,textContent:`${i+1}. ${n}`})));
-  const lbl=(t,i)=>el('label',{textContent:t,htmlFor:i.id});
   $('isi').replaceChildren(
-    el('h3',{textContent:'Buka halaman'}),lbl('Nomor halaman',h),h,
-    el('button',{className:'utama',textContent:'Buka halaman',onclick:()=>{if(h.value)pergi(+h.value)}}),
-    el('hr'),el('h3',{textContent:'Cari ayat'}),el('p',{textContent:'Hitungan ayat riwayat Hafs, perlu internet.'}),
-    lbl('Surah',sr),sr,lbl('Nomor ayat',ay),ay,
-    el('button',{className:'utama',textContent:'Cari ayat',onclick:async()=>{
-      info.textContent='Mencari…';
-      try{const j=await (await fetch(`https://api.alquran.cloud/v1/ayah/${+sr.value}:${+ay.value}`)).json();
-        if(!j.data?.page)throw 0; pergi(j.data.page);
-      }catch{info.textContent='Ayat tidak ditemukan. Periksa nomor dan internet.'}
-    }}),info);
-  tampil();
+    el('label',{textContent:'Nomor halaman',htmlFor:h.id}),h,
+    el('button',{className:'utama',textContent:'Buka halaman',onclick:()=>{if(h.value)pergi(+h.value)}}));
+  tampil('Buka halaman');
 };
 function daftarTanda(){
   $('isi').textContent='';
@@ -1538,7 +1528,7 @@ function daftarTanda(){
   if(!milik.length)$('isi').textContent='Belum ada penanda. Ketuk ikon penanda pada halaman yang ingin disimpan.';
   milik.forEach(t=>baris(tombol(`Hal. ${t.p}, ${namaSurah(t.p)}`,()=>pergi(t.p)),
     tombol('Hapus',()=>{D.tanda=D.tanda.filter(x=>x!==t);simpan();cekTanda();daftarTanda()})));
-  tampil();
+  tampil('Daftar penanda');
 }
 $('bDaftar').onclick=daftarTanda;
 $('bTandai').onclick=()=>{D.tanda=D.tanda.some(sama)?D.tanda.filter(t=>!sama(t)):[...D.tanda,{r:m.id,p:hal}];simpan();cekTanda()};
