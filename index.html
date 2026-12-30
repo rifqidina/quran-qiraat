@@ -629,6 +629,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   .b3d .atas, .b3d .bawah { width: calc(var(--w) - 4px); height: calc(var(--t) - 6px); margin: calc(var(--t) / -2 + 3px) 0 0 calc(var(--w) / -2 + 2px); background: repeating-linear-gradient(0deg, #F3EAD3 0 2px, #D8CCB0 2px 3px); }
   .b3d .atas { transform: rotateX(90deg) translateZ(calc(var(--h) / 2 - 4px)); }
   .b3d .bawah { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2 - 4px)); }
+
+  /* jendela pilihan: jarak simetris di semua sisi */
+  #dlg.rapi { padding: 20px; }
+  #dlg.rapi form { margin: 0 0 12px; }
+  #dlg.rapi form button { margin: 0; }
+  #dlg.rapi #isi > input:first-child { margin-bottom: 8px; }
+  #dlg.rapi #isi .baris button { padding: 12px 14px; min-height: 48px; }
+  #dlg.rapi #isi hr { border: 0; border-top: 1px solid #E4E4E7; margin: 22px 0 14px; }
+  main.reader-main { touch-action: pan-y pinch-zoom; }
 </style>
 </head>
 <body class="bg-background text-on-surface antialiased">
@@ -1494,7 +1503,7 @@ function el(tag,prop){return Object.assign(document.createElement(tag),prop)}
 function baris(...x){const d=el('div',{className:'baris'});d.append(...x);$('isi').append(d)}
 const tombol=(t,f)=>el('button',{textContent:t,onclick:f});
 const pergi=p=>{$('dlg').close();ke(p)};
-const tampil=()=>{if(!$('dlg').open)$('dlg').showModal()};
+const tampil=()=>{$('dlg').classList.add('rapi');if(!$('dlg').open)$('dlg').showModal()};
 const bersih=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
 
 $('bSurah').onclick=()=>{
@@ -1506,18 +1515,22 @@ $('bSurah').onclick=()=>{
 };
 $('bJuz').onclick=()=>{$('isi').textContent='';JUZ.forEach((p,i)=>baris(tombol(`Juz ${i+1} (hal. ${p})`,()=>pergi(p))));tampil()};
 $('bPindah').onclick=()=>{
-  const num=ph=>el('input',{type:'number',min:1,placeholder:ph});
-  const h=num('Halaman 1-604'), s=num('Surah 1-114'), a=num('Ayat'), info=el('p');
-  $('isi').textContent='';
-  baris(h,tombol('Buka',()=>{if(h.value)pergi(+h.value)}));
-  $('isi').append(el('p',{textContent:'Cari ayat (hitungan ayat riwayat Hafs, perlu internet):'}));
-  baris(s,a,tombol('Buka',async()=>{
-    info.textContent='Mencari…';
-    try{const j=await (await fetch(`https://api.alquran.cloud/v1/ayah/${+s.value}:${+a.value}`)).json();
-      if(!j.data?.page)throw 0; pergi(j.data.page);
-    }catch{info.textContent='Ayat tidak ditemukan. Periksa nomor dan internet.'}
-  }));
-  $('isi').append(info); tampil();
+  const h=el('input',{id:'iHal',type:'number',min:1,max:604,inputMode:'numeric',placeholder:'1 - 604'});
+  const sr=el('select',{id:'iSur'}), ay=el('input',{id:'iAyat',type:'number',min:1,inputMode:'numeric',placeholder:'Contoh: 255'}), info=el('p');
+  NAMA.forEach((n,i)=>sr.append(el('option',{value:i+1,textContent:`${i+1}. ${n}`})));
+  const lbl=(t,i)=>el('label',{textContent:t,htmlFor:i.id});
+  $('isi').replaceChildren(
+    el('h3',{textContent:'Buka halaman'}),lbl('Nomor halaman',h),h,
+    el('button',{className:'utama',textContent:'Buka halaman',onclick:()=>{if(h.value)pergi(+h.value)}}),
+    el('hr'),el('h3',{textContent:'Cari ayat'}),el('p',{textContent:'Hitungan ayat riwayat Hafs, perlu internet.'}),
+    lbl('Surah',sr),sr,lbl('Nomor ayat',ay),ay,
+    el('button',{className:'utama',textContent:'Cari ayat',onclick:async()=>{
+      info.textContent='Mencari…';
+      try{const j=await (await fetch(`https://api.alquran.cloud/v1/ayah/${+sr.value}:${+ay.value}`)).json();
+        if(!j.data?.page)throw 0; pergi(j.data.page);
+      }catch{info.textContent='Ayat tidak ditemukan. Periksa nomor dan internet.'}
+    }}),info);
+  tampil();
 };
 function daftarTanda(){
   $('isi').textContent='';
@@ -1551,12 +1564,16 @@ $('maju').onclick=()=>ke(hal+1);
 $('mundur').onclick=()=>ke(hal-1);
 $('geser').onchange=e=>ke(+e.target.value);
 let sx,sy;
-$('kanvas').ontouchstart=e=>{sx=e.touches.length===1?e.touches[0].clientX:null;sy=e.touches[0].clientY};
-$('kanvas').ontouchend=e=>{
-  if(sx==null||visualViewport.scale>1.05)return;
-  const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
-  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)ke(hal+(dx>0?1:-1));
+$('baca').ontouchstart=e=>{sx=e.touches.length===1&&!e.target.closest('#navAtas,#navBawah,dialog')?e.touches[0].clientX:null;sy=e.touches[0].clientY};
+$('baca').ontouchend=e=>{
+  if(sx==null||(window.visualViewport?.scale??1)>1.05)return;
+  const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy; sx=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3){e.preventDefault();ke(hal+(dx>0?1:-1))}
 };
+document.addEventListener('keydown',e=>{
+  if($('baca').hidden||document.querySelector('dialog[open]')||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();ke(hal+(e.key==='ArrowRight'?1:-1))}
+});
 const QIRAAT_10=[
   ['Imam Nafi\' al-Madani','Madinah','Qalun & Warsy','Imam qiraat pertama dari Madinah. Riwayat Warsy banyak dibaca di Afrika Utara & Barat, sedangkan Qalun tersebar di Libya dan Tunisia.',['qalun','qalun-hafs','warsy-azraq','warsy-asbahani']],
   ['Imam Ibn Katsir al-Makki','Makkah','Al-Bazzi & Qunbul','Imam qiraat Makkah dari generasi tabi\'in. Dikenal dengan shilah ha\' dhamir dan bacaan yang tegas.',['ibn-katsir']],
@@ -1597,7 +1614,7 @@ function isiPanduanQiraat(){
 }
 MUSHAF.forEach(x=>$('riwayat').add(new Option(x.nama+(x.file?'':' (belum dipasang)'),x.id)));
 $('riwayat').value=D.mushaf; if(!pilih())$('riwayat').value='qalun-hafs';
-$('dlg').addEventListener('close',()=>$('dlg').classList.remove('rapi'));
+$('dlg').addEventListener('close',()=>{if(!$('dlg').open)$('dlg').classList.remove('rapi')});
 isiPanduanQiraat();
 beranda();
 if(!D.nama){$('bBatalNama').hidden=true;$('dNama').showModal()}
