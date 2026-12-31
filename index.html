@@ -697,8 +697,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <section id="panduanQiraat" class="mt-2xl pt-xl border-t border-outline-variant/60" aria-labelledby="judulPanduan">
         <div class="flex items-start justify-between gap-sm mb-lg">
           <div>
-            <b id="judulPanduan" class="block font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Panduan 10 Qiraat</b>
-            <small class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Mengenal 10 Imam Qiraat &amp; dua perawinya</small>
+            <b id="judulPanduan" class="block font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Mengenal 10 Imam Qiraat</b>
+            <small class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Ketuk setiap titik di peta ini untuk melihat imam qiraat dan rawinya.</small>
           </div>
           <span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm flex-none">Qiraat &#39;Asyr</span>
         </div>
@@ -723,7 +723,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 .pq-foto{position:relative;height:210px;background:linear-gradient(#DCEBE9,#EBD9B0)}.pq-foto>img{width:100%;height:100%;object-fit:cover;display:block}
 .pq-nama-kota{position:absolute;left:14px;bottom:10px;color:#fff;font-size:26px;font-weight:700;text-shadow:0 2px 8px #000c}.pq-kredit{position:absolute;right:8px;top:8px;background:#0008;color:#fff;border-radius:99px;padding:0 10px;font-size:11px}
 .pq-imam{padding:18px 16px}.pq-imam+.pq-imam{border-top:1px solid #E4E4E7}
-.pq-kepala,.pq-rawi{display:block;width:100%;background:none;border:0;padding:0;cursor:pointer}
+.pq-kepala,.pq-rawi{display:block;width:100%}
 .pq-bulat{position:relative;display:grid;place-items:center;width:76px;height:76px;margin:0 auto 8px;border-radius:50%;overflow:hidden;background:#F4F3F1;border:3px solid #111;font-weight:700;font-size:22px}.pq-bulat.besar{width:108px;height:108px;font-size:32px}
 .pq-bulat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pq-petunjuk{margin:14px 16px 0;background:#F4F3F1;border-radius:99px;padding:8px 12px}.pq-legenda{padding:0 16px 16px}
@@ -734,19 +734,18 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 #pqPeta i{position:relative;width:56px;height:56px;overflow:hidden;border:3px solid #fff;box-shadow:0 4px 12px #0003}
 #pqPeta i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #pqPeta button{transform:translate(-50%,-28px)}#pqPeta button.on i{border-color:#111}
-.pq-kepala .pq-baca{color:#AD0B00}
 .pq-imam{animation:pqMasuk .6s ease both}.pq-imam:nth-of-type(3){animation-delay:.15s}.pq-imam:nth-of-type(4){animation-delay:.3s}@keyframes pqMasuk{from{opacity:0;transform:translateY(18px)}}
 .pq-foto>img{animation:pqDekat 8s ease-out both}@keyframes pqDekat{from{transform:scale(1.15)}}.pq-foto{overflow:hidden}
 .pq-kepala .pq-bulat{animation:pqDenyut 2.4s ease-out infinite}@keyframes pqDenyut{0%{box-shadow:0 0 0 0 #C9A06699}70%,100%{box-shadow:0 0 0 14px #C9A06600}}
-.pq-kepala:active .pq-bulat,.pq-rawi:active .pq-bulat{transform:scale(.93)}
 #pqAv .pq-bulat{width:96px;height:96px}#pqM{text-align:center}#pqM p{margin:12px 0 16px}
 @media(prefers-reduced-motion:reduce){.pq-imam,.pq-foto>img,.pq-kepala .pq-bulat,.pq-sanad path{animation:none!important}}
 .pq-bulat{border:0}.pq-bulat.besar{width:136px;height:136px}#pqAv .pq-bulat{width:200px;height:200px}
 #pqAv .pq-bulat img,.pq-bulat img{object-fit:contain;background:#fff}
-.pq-rawi{background:#FFF9EC;border:1px solid #E7D3A6;border-top:4px solid #AD0B00;border-radius:12px;padding:12px 6px;min-height:96px;box-shadow:0 6px 14px #0000000f;transition:transform .15s}
-.pq-rawi:active{transform:scale(.96)}.pq-baca{display:block;margin-top:6px;color:#AD0B00}
+.pq-rawi{background:#F4F3F1;border:1px solid #E4E4E7;border-radius:16px;padding:14px 6px;color:#111}
+#pqPeta>svg.pq-hp{display:none}#pqPeta button{left:var(--x);top:var(--y)}#pqPeta button.on{z-index:1}
+@media(max-width:600px){#pqPeta{aspect-ratio:360/580}#pqPeta>svg.pq-lebar{display:none}#pqPeta>svg.pq-hp{display:block}#pqPeta button{left:var(--xh);top:var(--yh)}}
 </style>
-        <div id="pqPeta"><svg viewBox="0 0 360 400" aria-hidden="true">
+        <div id="pqPeta"><svg class="pq-lebar" viewBox="0 0 360 400" aria-hidden="true">
 <path fill="#DCEBE9" stroke="none" d="M0 0H66C58 40 62 80 45 122C30 135 12 128 0 132Z"/>
 <path fill="#DCEBE9" stroke="none" d="M0 160L12 150C28 175 44 172 54 165C62 210 82 240 92 266C105 300 118 318 128 342C145 370 168 385 184 400H112C90 360 70 330 58 298C40 250 20 205 0 182Z"/>
 <path fill="#DCEBE9" stroke="none" d="M288 155C310 165 315 195 335 215C345 228 355 232 360 235V285C335 270 320 240 305 222C292 200 275 180 288 155Z"/>
@@ -760,6 +759,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 <path class="pq-rute" data-k="Damaskus Madinah" d="M77 80Q80 185 137 265"/>
 <path class="pq-rute" data-k="Kufah Madinah" d="M200 138Q195 225 137 265"/>
 <path class="pq-rute" data-k="Madinah Makkah" d="M137 265Q170 305 150 345"/>
+</svg><svg class="pq-hp" viewBox="0 0 360 580" aria-hidden="true">
+<path fill="#DCEBE9" d="M0 0H50C42 55 48 115 30 170C18 185 8 182 0 186Z"/>
+<path fill="#DCEBE9" d="M0 230L10 220C22 248 34 250 40 244C48 320 50 400 75 450C95 505 130 545 160 580H80C55 530 40 480 30 430C18 370 10 300 0 262Z"/>
+<path fill="#DCEBE9" d="M325 265C335 300 338 340 360 355V440C335 420 320 385 318 350C314 310 305 290 325 265Z"/>
+<g fill="none" stroke="#A9CFCB" stroke-width="3" stroke-linecap="round"><path d="M185 0C190 40 250 60 290 110S300 220 325 265"/><path d="M125 0C130 60 150 110 200 140S225 230 270 245S310 250 325 265"/></g>
+<g fill="none" stroke="#D4D4D8" stroke-width="1.5" stroke-linecap="round"><path d="M195 350q12-12 24 0q10-9 20 0M250 420q12-12 24 0q10-9 20 0M270 510q12-12 24 0q10-9 20 0M80 185q12-12 24 0"/></g>
+<g fill="#71717A" font-size="11" font-style="italic"><text x="4" y="70">Laut</text><text x="4" y="83">Tengah</text><text x="30" y="450" transform="rotate(68 30 450)">Laut Merah</text><text x="322" y="462">Teluk</text><text x="135" y="18">Efrat</text><text x="196" y="14">Dijlah</text><text x="195" y="395">Jazirah Arab</text></g>
+<path class="pq-rute" data-k="Damaskus Baghdad" d="M70 90Q155 20 250 60"/>
+<path class="pq-rute" data-k="Damaskus Kufah" d="M70 90Q90 200 180 200"/>
+<path class="pq-rute" data-k="Baghdad Kufah" d="M250 60Q185 115 180 200"/>
+<path class="pq-rute" data-k="Kufah Bashrah" d="M180 200Q275 195 295 290"/>
+<path class="pq-rute" data-k="Damaskus Madinah" d="M70 90Q55 250 110 370"/>
+<path class="pq-rute" data-k="Kufah Madinah" d="M180 200Q190 320 110 370"/>
+<path class="pq-rute" data-k="Madinah Makkah" d="M110 370Q180 410 180 500"/>
 </svg></div>
         <small class="font-body text-label-sm text-on-surface-variant">Letak kota dan garis penghubung hanya gambaran, bukan peta berskala atau jalur sanad.</small>
         <div id="pqIsi"></div>
@@ -1620,6 +1633,7 @@ const QIRAAT_10=[
   ['Imam Khalaf al-\'Asyir','Baghdad','Ishaq & Idris','Imam qiraat kesepuluh. Bacaannya memadukan jalur Kufah yang ringkas dan mutawatir.',['khalaf-hafs']]
 ];
 const PQ_KOTA={Damaskus:[77,80],Baghdad:[232,66],Kufah:[200,138],Bashrah:[295,176],Madinah:[137,265],Makkah:[150,345]};
+const PQ_HP={Damaskus:[70,90],Baghdad:[250,60],Kufah:[180,200],Bashrah:[295,290],Madinah:[110,370],Makkah:[180,500]};
 const pqG=d=>'<svg viewBox="0 0 40 40" aria-hidden="true">'+d+'</svg>';
 const PQ_GBR={
 Damaskus:pqG('<path fill="#C9A066" d="M8 32V23h19v9zM28 32V11h5v21z"/><path fill="#0F6B5C" d="M11 23q6-12 13 0zM27 11l3.5-6 3.5 6z"/>'),
@@ -1653,16 +1667,12 @@ function pqImam(x,list){
   const imam=y=>{
     const nama=y.nama.replace(' al-',' Al-').replace(' asy-',' Asy-'),foto='imam/'+y.no+'.jpg';
     const sanad=pqSanad();
-    const rawi=(r,i)=>pqE('button',{type:'button',className:'pq-rawi',onclick:()=>{
-        sanad.querySelectorAll('g').forEach(g=>g.classList.toggle('pilih',+g.dataset.g===i));
-        pqBuka('',r,'Rawi dari Imam '+nama+(PQ_PERANTARA.includes(r)&&!(r==='Ad-Duri'&&y.no===7)?' (melalui perantara)':''));
-      }},pqE('span',{className:'block font-body text-label-sm',textContent:'Rawi'}),pqE('span',{className:'block font-title text-title-lg',textContent:r}),pqE('span',{className:'pq-baca font-body text-label-sm',textContent:'Baca biografi ›'}));
+    const rawi=r=>pqE('div',{className:'pq-rawi'},pqE('span',{className:'block font-body text-label-sm text-on-surface-variant',textContent:'Rawi'}),pqE('span',{className:'block font-title text-title-lg',textContent:r}));
     return pqE('div',{className:'pq-imam'},
-      pqE('button',{type:'button',className:'pq-kepala',onclick:()=>pqBuka(pqBulat(y.no,foto,nama),nama,'Imam ke-'+y.no+' · '+y.kota,y.ket)},
+      pqE('div',{className:'pq-kepala'},
         pqBulat(y.no,foto,nama,'besar'),
         pqE('span',{className:'block font-body text-label-md text-on-surface-variant',textContent:'Imam ke-'+y.no}),
-        pqE('span',{className:'block font-title text-title-lg',textContent:nama}),
-        pqE('span',{className:'pq-baca font-body text-label-sm',textContent:'Baca biografi ›'})),
+        pqE('span',{className:'block font-title text-title-lg',textContent:nama})),
       sanad,
       pqE('div',{className:'pq-dua'},...y.rawi.map(rawi)));
   };
@@ -1675,7 +1685,7 @@ function isiPanduanQiraat(){
   const semua=QIRAAT_10.map(([nama,kota,rawi,ket,ids],i)=>({no:i+1,nama:nama.replace('Imam ',''),kota,rawi:rawi.split(' & '),ket,ids}));
   for(const [n,[px,py]] of Object.entries(PQ_KOTA)){
     const list=semua.filter(x=>x.kota===n);
-    const btn=pqE('button',{type:'button',style:`left:${px/3.6}%;top:${py/4}%`,onclick:()=>{
+    const btn=pqE('button',{type:'button',style:`--x:${px/3.6}%;--y:${py/4}%;--xh:${PQ_HP[n][0]/3.6}%;--yh:${PQ_HP[n][1]/5.8}%`,onclick:()=>{
       peta.querySelectorAll('button').forEach(z=>z.classList.toggle('on',z===btn));
       peta.querySelectorAll('.pq-rute').forEach(r=>r.classList.toggle('aktif',r.dataset.k.includes(n)));
       pqImam(list[0],list);$('pqIsi').scrollIntoView({behavior:'smooth',block:'nearest'});
