@@ -778,6 +778,83 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div id="pqIsi"></div>
         <dialog id="pqM"><div id="pqAv"></div><b id="pqMn" class="block font-title text-title-lg"></b><small id="pqMk"></small><p id="pqMb"></p><form method="dialog"><button class="pq-btn on" style="width:100%">Tutup</button></form></dialog>
       </section>
+      <div id="dukung">
+        <span class="dk-tag">Terima kasih ya ♥</span>
+        <div class="dk-papan" onclick="document.getElementById('dkPanel').showModal()">
+          <div class="dk-atas"><div class="dk-ikon"><svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="#C9A066" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 20c-5-4-12-4-18-2v20c6-2 13-2 18 2 5-4 12-4 18-2V18c-6-2-13-2-18 2zM24 20v20"/><path class="dk-hati" fill="#C9A066" d="M24 14c-9-5-6-11-2.500-10 1.500.400 2.500 1.800 2.500 1.800s1-1.400 2.500-1.800C30 3 33 9 24 14z"/></svg></div><div><h2>Dukung Pengembangan</h2><p>Semua mushaf <b>100% gratis</b>. Bantu aplikasi ini terus bertumbuh.</p></div></div>
+          <button type="button" class="dk-ajak">Ikut Mendukung →</button>
+        </div>
+      </div>
+      <dialog id="dkPanel">
+        <div class="dk-kepala"><b>Dukung Pengembangan</b><button type="button" class="dk-x" aria-label="Tutup" onclick="this.closest('dialog').close()">✕</button></div>
+        <div class="dk-kotak"><p>QRIS · bisa dari bank atau e-wallet apa saja</p><div id="dkQr">Gambar QRIS</div>
+          <a class="dk-btn" id="dkSimpan" download>Simpan gambar QRIS</a><p id="dkInfo" style="margin-top:10px">Di HP: simpan gambarnya, lalu unggah dari galeri di aplikasi pembayaran.</p></div>
+        <button type="button" class="dk-btn dk-hitam" onclick="document.getElementById('dkDoa').hidden=false;document.getElementById('dkDoa').scrollIntoView({behavior:'smooth'})">Sudah mendukung</button>
+        <div id="dkDoa" hidden><b>Jazakumullahu khairan</b><p>Semoga Allah membalas kebaikan Anda dan memberkahi bacaan kita.</p></div>
+        <p style="margin-top:12px">Tanpa paksaan. Membagikan aplikasi ini juga sudah sangat membantu.</p>
+      </dialog>
+      <style>
+#dukung{position:relative;margin-top:32px;padding-top:16px}
+#dukung .dk-tag{position:absolute;top:2px;left:18px;z-index:2;font-size:11px;font-weight:800;padding:6px 12px;border-radius:99px;background:#fff;color:#111;border:1px solid #E4E4E7;box-shadow:0 3px 0 #D4D4D8;animation:dkGoyang 3s ease-in-out infinite}
+#dukung .dk-papan{position:relative;overflow:hidden;cursor:pointer;border-radius:24px;padding:26px 18px 20px;border:2px solid #C9A066;background:radial-gradient(#ffffff14 1px,transparent 1.5px) 0 0/14px 14px,linear-gradient(150deg,#2b2b2e,#0c0c0d 65%);box-shadow:0 6px 0 #6f5a33,0 18px 30px #00000033;transition:transform .15s}
+#dukung .dk-papan:active{transform:scale(.97)}
+#dukung .dk-papan::after{content:"";position:absolute;top:0;bottom:0;width:35%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff24,transparent);animation:dkKilau 3.5s infinite;pointer-events:none}
+#dukung .dk-atas{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+#dukung .dk-ikon{flex:none;width:60px;height:60px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(#FFF6E3,#EAD3A0);box-shadow:0 4px 0 #9A7330}
+#dukung .dk-ikon svg{stroke:#3a2d12}#dukung .dk-hati{fill:#9A7330;stroke:#9A7330;transform-origin:24px 9px;animation:dkDetak 1.4s infinite}
+#dukung h2{color:#fff;font-size:17px;font-weight:800}#dukung p{color:#C9C9CE;font-size:13px;line-height:1.6}#dukung p b{color:#F2D58A}
+#dukung .dk-ajak{display:block;width:100%;border:0;border-radius:99px;padding:13px;font-weight:700;font-size:14px;cursor:pointer;background:linear-gradient(#FBE7AE,#C9A066);color:#171205;box-shadow:0 5px 0 #7a5f2a;animation:dkGoyang 2.4s ease-in-out infinite}
+#dkPanel{border:0;border-radius:28px 28px 0 0;width:100%;max-width:420px;max-height:92vh;margin:auto auto 0;padding:20px;background:#fff;color:#111}
+#dkPanel::backdrop{background:#0007;backdrop-filter:blur(5px)}#dkPanel[open]{animation:dkNaik .3s}
+#dkPanel p{font-size:13px;color:#71717A;line-height:1.6;text-align:center}
+#dkPanel .dk-kepala{display:flex;justify-content:space-between;align-items:center}#dkPanel .dk-x{width:36px;height:36px;border:0;border-radius:99px;background:#F4F3F1}
+#dkPanel .dk-kotak{border:1px solid #E4E4E7;border-radius:20px;padding:16px;margin:14px 0}
+#dkQr{width:210px;aspect-ratio:1;margin:10px auto 14px;border:2px dashed #D4D4D8;border-radius:14px;display:grid;place-items:center;color:#A1A1AA;font-size:13px;overflow:hidden}#dkQr img{width:100%;height:100%;object-fit:contain}
+#dkPanel .dk-btn{display:block;width:100%;border:0;border-radius:99px;padding:13px;font-weight:700;font-size:14px;text-align:center;cursor:pointer;background:#F4F3F1;color:#111}
+#dkPanel .dk-hitam{background:#111;color:#fff}#dkDoa{background:#FFF6E3;border-radius:18px;padding:16px;text-align:center;margin-top:10px}
+@keyframes dkKilau{60%,100%{left:130%}}@keyframes dkGoyang{50%{transform:translateY(-3px)}}@keyframes dkDetak{15%,45%{transform:scale(1.25)}30%,60%{transform:scale(1)}}@keyframes dkNaik{from{transform:translateY(50%);opacity:0}}
+@media(prefers-reduced-motion:reduce){#dukung *,#dukung *::after,#dkPanel{animation:none!important}}
+      </style>
+      <script>
+      (()=>{
+        const DK_QRIS=''; // isi nama file gambar QRIS, misalnya 'qris.png'
+        const q=document.getElementById('dkQr'),a=document.getElementById('dkSimpan');
+        if(DK_QRIS){q.innerHTML='<img alt="QRIS">';q.firstChild.src=DK_QRIS;q.style.border=0;a.href=DK_QRIS}
+        else a.onclick=()=>{document.getElementById('dkInfo').textContent='Gambar QRIS belum dipasang.'};
+      })();
+      </script>
+      <div id="rek">
+        <button type="button" class="rk-pintu" onclick="document.getElementById('rkPanel').showModal()"><div class="rk-tumpuk" id="rkTumpuk"></div><div><h2>Rekomendasi Kitab &amp; Mushaf Qiraat</h2><p>Bagi antum yang ingin mendalami qiraat lebih jauh.</p></div><b>›</b></button>
+      </div>
+      <dialog id="rkPanel">
+        <div class="rk-kepala"><h2>Rekomendasi Kitab &amp; Mushaf Qiraat</h2><button type="button" class="rk-x" aria-label="Tutup" onclick="this.closest('dialog').close()">✕</button></div>
+        <div class="rk-grid" id="rkGrid"></div>
+        <p class="rk-info">Tautan afiliasi: kami mendapat komisi jika antum membeli lewat tautan ini.</p>
+      </dialog>
+      <style>
+#rek{margin-top:20px}
+#rek .rk-pintu{width:100%;display:flex;gap:14px;align-items:center;text-align:left;border:1px solid #E4E4E7;border-radius:22px;background:#fff;color:#111;padding:14px;box-shadow:0 5px 0 #E4E4E7;cursor:pointer}
+#rek h2{font-size:14.5px;font-weight:800;line-height:1.35}#rek p{font-size:12.5px;color:#71717A;line-height:1.5}#rek b{font-size:20px;margin-left:auto}
+#rek .rk-tumpuk{position:relative;width:64px;height:66px;flex:none}#rek .rk-foto{position:absolute;width:40px;height:56px;top:6px;left:12px;border:2px solid #fff;box-shadow:0 3px 8px #0002}#rek .rk-foto:first-child{rotate:-12deg;left:0}#rek .rk-foto:last-child{rotate:12deg;left:24px}
+.rk-foto{background:#F4F3F1;border-radius:12px;display:grid;place-items:center;color:#C9A066;font-size:22px;overflow:hidden}.rk-foto img{width:100%;height:100%;object-fit:cover}
+#rkPanel{border:0;border-radius:28px 28px 0 0;width:100%;max-width:420px;max-height:82vh;margin:auto auto 0;padding:20px;background:#fff;color:#111}#rkPanel::backdrop{background:#0007;backdrop-filter:blur(4px)}
+#rkPanel .rk-kepala{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}#rkPanel h2{font-size:16px;font-weight:800}#rkPanel .rk-x{flex:none;width:34px;height:34px;border:0;border-radius:99px;background:#F4F3F1}
+#rkPanel .rk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}#rkPanel .rk-item{border:1px solid #E4E4E7;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:8px}
+#rkPanel .rk-item .rk-foto{aspect-ratio:1}#rkPanel .rk-nama{flex:1;font-size:12.5px;font-weight:700;line-height:1.4}
+#rkPanel .rk-beli{display:flex;align-items:center;justify-content:center;gap:6px;background:#111;color:#fff;border-radius:99px;padding:8px;font-size:12px;font-weight:700;text-decoration:none}
+#rkPanel .rk-beli img,#rkPanel .rk-beli svg{width:16px;height:16px;object-fit:contain;flex:none}#rkPanel .rk-info{font-size:10.5px;color:#71717A;text-align:center;margin-top:12px}
+      </style>
+      <script>
+      (()=>{
+        // Isi data produk asli di sini: nama, foto (nama file), link Shopee
+        const PRODUK=Array.from({length:7},(_,i)=>({nama:'Nama kitab / mushaf '+(i+1),foto:'',link:''}));
+        const LOGO_SHOPEE=''; // nama file logo resmi Shopee, misalnya 'shopee.png'
+        const ikon=LOGO_SHOPEE?`<img src="${LOGO_SHOPEE}" alt="">`:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>';
+        const foto=p=>`<div class="rk-foto">${p.foto?`<img src="${p.foto}" alt="">`:'▤'}</div>`;
+        document.getElementById('rkTumpuk').innerHTML=PRODUK.slice(0,3).map(foto).join('');
+        document.getElementById('rkGrid').innerHTML=PRODUK.map(p=>`<div class="rk-item">${foto(p)}<div class="rk-nama">${p.nama}</div><a class="rk-beli" ${p.link?`href="${p.link}" target="_blank" rel="noopener sponsored"`:''}>${ikon}Lihat di Shopee</a></div>`).join('');
+      })();
+      </script>
     </div>
   </div>
 
