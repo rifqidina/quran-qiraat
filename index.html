@@ -1289,10 +1289,7 @@ function isiProgres(){
     el('small',{className:'font-body text-body-md text-on-surface-variant',textContent:ids.length===0?'Belum ada bacaan aktif':ids.length===1?'Posisi terakhir & target khatam':`${ids.length} mushaf sedang dibaca`})
   );
   hdr.append(hdrTxt);
-  if(ids.length){
-    hdr.append(el('span',{className:'px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label text-label-sm tabular-nums flex-none',textContent:`${hariIni} hal. hari ini`}));
-  }
-  box.append(hdr);
+box.append(hdr);
 
   if(!ids.length){
     const d=el('div',{className:'prog ajak'});
