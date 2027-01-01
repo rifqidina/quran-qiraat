@@ -662,6 +662,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </h2>
         <p id="ajakan" class="font-body text-body-md text-white/85 m-0" data-design-text-token="body-md"></p>
       </div>
+      <div id="sholat" class="relative z-10"></div>
     </header>
 
     <!-- Overlapping Curved White Sheet -->
@@ -794,16 +795,15 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <p style="margin-top:12px">Tanpa paksaan. Membagikan aplikasi ini juga sudah sangat membantu.</p>
       </dialog>
       <style>
-#dukung{position:relative;margin-top:32px;padding-top:16px}
-#dukung .dk-tag{position:absolute;top:2px;left:18px;z-index:2;font-size:11px;font-weight:800;padding:6px 12px;border-radius:99px;background:#fff;color:#111;border:1px solid #E4E4E7;box-shadow:0 3px 0 #D4D4D8;animation:dkGoyang 3s ease-in-out infinite}
-#dukung .dk-papan{position:relative;overflow:hidden;cursor:pointer;border-radius:24px;padding:26px 18px 20px;border:2px solid #C9A066;background:radial-gradient(#ffffff14 1px,transparent 1.5px) 0 0/14px 14px,linear-gradient(150deg,#2b2b2e,#0c0c0d 65%);box-shadow:0 6px 0 #6f5a33,0 18px 30px #00000033;transition:transform .15s}
-#dukung .dk-papan:active{transform:scale(.97)}
-#dukung .dk-papan::after{content:"";position:absolute;top:0;bottom:0;width:35%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff24,transparent);animation:dkKilau 3.5s infinite;pointer-events:none}
-#dukung .dk-atas{display:flex;gap:14px;align-items:center;margin-bottom:16px}
-#dukung .dk-ikon{flex:none;width:60px;height:60px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(#FFF6E3,#EAD3A0);box-shadow:0 4px 0 #9A7330}
-#dukung .dk-ikon svg{stroke:#3a2d12}#dukung .dk-hati{fill:#9A7330;stroke:#9A7330;transform-origin:24px 9px;animation:dkDetak 1.4s infinite}
-#dukung h2{color:#fff;font-size:17px;font-weight:800}#dukung p{color:#C9C9CE;font-size:13px;line-height:1.6}#dukung p b{color:#F2D58A}
-#dukung .dk-ajak{display:block;width:100%;border:0;border-radius:99px;padding:13px;font-weight:700;font-size:14px;cursor:pointer;background:linear-gradient(#FBE7AE,#C9A066);color:#171205;box-shadow:0 5px 0 #7a5f2a;animation:dkGoyang 2.4s ease-in-out infinite}
+#dukung{position:relative;margin-top:32px;padding-top:12px}
+#dukung .dk-tag{position:absolute;top:0;left:18px;z-index:2;font-size:11px;font-weight:700;padding:4px 11px;border-radius:99px;background:#fff;color:#111;border:1px solid #E4E4E7}
+#dukung .dk-papan{cursor:pointer;border-radius:22px;padding:22px 16px 16px;border:1px solid #E4E4E7;background:#fff;color:#111;transition:transform .15s}
+#dukung .dk-papan:active{transform:scale(.98)}
+#dukung .dk-atas{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+#dukung .dk-ikon{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:#F4F3F1}
+#dukung .dk-ikon svg{stroke:#111}#dukung .dk-hati{fill:#C9A066;stroke:#C9A066;transform-origin:24px 9px;animation:dkDetak 1.8s infinite}
+#dukung h2{color:#111;font-size:16px;font-weight:800}#dukung p{color:#71717A;font-size:12.5px;line-height:1.55}#dukung p b{color:#111}
+#dukung .dk-ajak{display:block;width:100%;border:0;border-radius:99px;padding:12px;font-weight:700;font-size:14px;cursor:pointer;background:#111;color:#fff}
 #dkPanel{border:0;border-radius:28px 28px 0 0;width:100%;max-width:420px;max-height:92vh;margin:auto auto 0;padding:20px;background:#fff;color:#111}
 #dkPanel::backdrop{background:#0007;backdrop-filter:blur(5px)}#dkPanel[open]{animation:dkNaik .3s}
 #dkPanel p{font-size:13px;color:#71717A;line-height:1.6;text-align:center}
@@ -812,7 +812,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 #dkQr{width:210px;aspect-ratio:1;margin:10px auto 14px;border:2px dashed #D4D4D8;border-radius:14px;display:grid;place-items:center;color:#A1A1AA;font-size:13px;overflow:hidden}#dkQr img{width:100%;height:100%;object-fit:contain}
 #dkPanel .dk-btn{display:block;width:100%;border:0;border-radius:99px;padding:13px;font-weight:700;font-size:14px;text-align:center;cursor:pointer;background:#F4F3F1;color:#111}
 #dkPanel .dk-hitam{background:#111;color:#fff}#dkDoa{background:#FFF6E3;border-radius:18px;padding:16px;text-align:center;margin-top:10px}
-@keyframes dkKilau{60%,100%{left:130%}}@keyframes dkGoyang{50%{transform:translateY(-3px)}}@keyframes dkDetak{15%,45%{transform:scale(1.25)}30%,60%{transform:scale(1)}}@keyframes dkNaik{from{transform:translateY(50%);opacity:0}}
+@keyframes dkDetak{15%,45%{transform:scale(1.25)}30%,60%{transform:scale(1)}}@keyframes dkNaik{from{transform:translateY(50%);opacity:0}}
 @media(prefers-reduced-motion:reduce){#dukung *,#dukung *::after,#dkPanel{animation:none!important}}
       </style>
       <script>
@@ -1322,11 +1322,17 @@ function isiProgres(){
         );
         targetBox.append(targetTxt);
       }else if(g.target){
+        const per=hari>0?Math.ceil(sisa/hari):0, kurang=Math.max(per-hariIni,0), beres=per>0&&!kurang;
+        const cincin=el('button',{type:'button',className:'th-cincin'+(beres?' beres':''),onclick:()=>buka(id,g.p)});
+        cincin.style.setProperty('--p',per?Math.min(hariIni/per,1)*100:0);
+        cincin.append(el('span',{textContent:beres?'✓':String(per?kurang:sisa)}));
+        cincin.setAttribute('aria-label','Lanjutkan membaca');
+        targetTxt.className='min-w-0 flex-1';
         targetTxt.append(
-          el('b',{className:'block text-label-md text-white tabular-nums',textContent:hari>0?`Target: ${Math.ceil(sisa/hari)} hal./hari`:`Target lewat · Sisa ${sisa} hal.`}),
-          el('small',{className:'block text-label-sm text-white/75',textContent:`${hari>0?hari+' hari lagi · ':''}Khatam ${formatTanggal(g.target)}`})
+          el('b',{className:'block text-label-md text-white tabular-nums',textContent:!per?`Target lewat · Sisa ${sisa} hal.`:beres?'Alhamdulillah, target hari ini terpenuhi':`Hari ini kurang ${kurang} halaman`}),
+          el('small',{className:'block text-label-sm text-white/75',textContent:per?`${hariIni} dari ${per} hal. · Khatam ${formatTanggal(g.target)}`:`Khatam ${formatTanggal(g.target)}`})
         );
-        targetBox.append(targetTxt,el('button',{type:'button',className:'min-h-9 px-3 py-1 rounded-full bg-white/15 text-white text-label-sm font-semibold border-0 cursor-pointer flex-none',textContent:'Ubah',onclick:()=>aturTarget(id)}));
+        targetBox.append(cincin,targetTxt,el('button',{type:'button',className:'min-h-9 px-3 py-1 rounded-full bg-white/15 text-white text-label-sm font-semibold border-0 cursor-pointer flex-none',textContent:'Ubah',onclick:()=>aturTarget(id)}));
       }else{
         targetTxt.append(
           el('b',{className:'block text-label-md text-white',textContent:'Target khatam belum diatur'}),
@@ -1778,4 +1784,74 @@ if(!D.nama){$('bBatalNama').hidden=true;$('dNama').showModal()}
 </script>
 
 
+<style>
+.th-cincin{flex:none;width:46px;height:46px;border-radius:50%;border:0;padding:4px;cursor:pointer;background:conic-gradient(#C9A066 calc(var(--p)*1%),#ffffff2e 0);animation:thMasuk .7s ease-out}
+.th-cincin span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#1c1a19;color:#fff;font-weight:800;font-size:14px}
+.th-cincin.beres span{background:#C9A066;color:#111}.th-cincin:active{transform:scale(.92)}
+@keyframes thMasuk{from{transform:rotate(-90deg) scale(.7);opacity:0}}
+#sholat{margin-top:16px;color:#fff}
+#sholat .sh-atas{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding-bottom:10px;border-bottom:1px solid #ffffff3d}
+#sholat small{display:block;font-size:11.5px;color:#ffffffc4}#sholat b{font-size:17px;font-weight:800}
+#sholat .sh-sisa{font-size:11.5px;font-weight:700;white-space:nowrap;padding:5px 11px;border-radius:99px;border:1px solid #C9A066;color:#F2D9A6}
+#sholat .sh-lima{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:10px}
+#sholat .sh-w{text-align:center;padding:7px 0;border-radius:14px;font-size:11px;color:#ffffffc4}#sholat .sh-w strong{display:block;font-size:13px;color:#fff;margin-top:2px;font-variant-numeric:tabular-nums}
+#sholat .sh-w.on{background:#fff;color:#71717A;box-shadow:0 6px 18px #0006}#sholat .sh-w.on strong{color:#111}
+#sholat .sh-aktif{width:100%;border:1px solid #ffffff4d;border-radius:99px;background:#ffffff24;color:#fff;padding:11px;font-weight:700;font-size:13px;cursor:pointer}
+#lokKotak{display:flex;flex-direction:column;gap:8px}
+#lokKotak button,#lokKotak select{width:100%;border-radius:99px;padding:12px;font-weight:700;font-size:13px;border:1px solid #E4E4E7;background:#fff;color:#111;cursor:pointer}
+#lokKotak button.ok{background:#111;color:#fff;border-color:#111}#lokKotak small{font-size:11.5px;color:#71717A}
+</style>
+<script>
+(()=>{
+const R=Math.PI/180,sin=a=>Math.sin(a*R),cos=a=>Math.cos(a*R),el_=i=>document.getElementById(i);
+const KOTA=[['Banda Aceh',5.55,95.32,7],['Medan',3.59,98.67,7],['Padang',-.95,100.35,7],['Pekanbaru',.51,101.45,7],['Palembang',-2.99,104.76,7],['Bandar Lampung',-5.43,105.26,7],['Jakarta',-6.2,106.82,7],['Bandung',-6.92,107.61,7],['Semarang',-6.99,110.42,7],['Yogyakarta',-7.8,110.37,7],['Surabaya',-7.25,112.75,7],['Pontianak',-.03,109.34,7],['Banjarmasin',-3.32,114.59,8],['Samarinda',-.5,117.15,8],['Denpasar',-8.65,115.22,8],['Mataram',-8.58,116.1,8],['Kupang',-10.18,123.6,8],['Makassar',-5.15,119.43,8],['Manado',1.47,124.84,8],['Ambon',-3.7,128.18,9],['Jayapura',-2.53,140.72,9]];
+D.lok=muat('lok',null);
+const tz=()=>D.lok.tz??-new Date().getTimezoneOffset()/60;
+function jadwal(tgl){
+  const {lat,lng}=D.lok,z=tz();
+  const d=Date.UTC(tgl.getUTCFullYear(),tgl.getUTCMonth(),tgl.getUTCDate(),12-z)/864e5-10957.5;
+  const g=357.529+.98560028*d,q=280.459+.98564736*d,L=q+1.915*sin(g)+.02*sin(2*g),e=23.439-36e-8*d;
+  const ra=Math.atan2(cos(e)*sin(L),cos(L))/R/15,dek=Math.asin(sin(e)*sin(L))/R,eqt=((q/15-ra)%24+36)%24-12,zu=12+z-lng/15-eqt;
+  const jam=h=>Math.acos((sin(h)-sin(lat)*sin(dek))/(cos(lat)*cos(dek)))/R/15,ashar=Math.atan(1/(1+Math.tan(Math.abs(lat-dek)*R)))/R,mnt=h=>Math.ceil(h*60)+2;
+  return [['Subuh',mnt(zu-jam(-20))],['Dzuhur',mnt(zu)],['Ashar',mnt(zu+jam(ashar))],['Maghrib',mnt(zu+jam(-.833))],['Isya',mnt(zu+jam(-18))]];
+}
+const f=m=>String(Math.floor(m/60)%24).padStart(2,'0')+'.'+String(m%60).padStart(2,'0');
+function gambar(){
+  const box=el_('sholat');
+  if(!D.lok){box.innerHTML='<button type="button" class="sh-aktif">📍 Aktifkan lokasi untuk jadwal sholat</button>';box.firstChild.onclick=()=>minta(gambar,()=>{bukaPilihan()});return}
+  const now=new Date(Date.now()+tz()*36e5),m=now.getUTCHours()*60+now.getUTCMinutes(),j=jadwal(now);
+  let n=j.find(x=>x[1]>m),sisa;
+  if(n)sisa=n[1]-m;else{n=jadwal(new Date(+now+864e5))[0];sisa=1440-m+n[1]}
+  box.innerHTML=`<div class="sh-atas"><div><small>📍 ${D.lok.nama}</small><b>${n[0]} ${f(n[1])}</b></div><span class="sh-sisa">${sisa>=60?Math.floor(sisa/60)+' jam ':''}${sisa%60} mnt lagi</span></div><div class="sh-lima">${j.map(x=>`<div class="sh-w${x[0]===n[0]?' on':''}">${x[0]}<strong>${f(x[1])}</strong></div>`).join('')}</div>`;
+}
+function simpanLok(v){D.lok=v;simpan();gambar()}
+function dariGPS(p){
+  const lat=+p.coords.latitude.toFixed(3),lng=+p.coords.longitude.toFixed(3);
+  const dekat=KOTA.map(k=>[k[0],Math.hypot(lat-k[1],(lng-k[2])*cos(lat))*111]).sort((a,b)=>a[1]-b[1])[0];
+  simpanLok({nama:dekat[1]<40?'Sekitar '+dekat[0]:'Lokasi Anda',lat,lng});
+}
+function minta(ok,gagal){
+  if(!navigator.geolocation)return gagal();
+  navigator.geolocation.getCurrentPosition(p=>{dariGPS(p);ok()},gagal,{timeout:12000,maximumAge:6e5});
+}
+// pilihan lokasi di layar sambutan (pengunjung baru)
+const form=el_('fNama'),kirim=form.querySelector('button[type=submit],button:not([type])'),baru=!D.nama;
+const kotak=document.createElement('div');kotak.id='lokKotak';kotak.hidden=true;
+kotak.innerHTML=`<button type="button">📍 Aktifkan Lokasi</button><select hidden aria-label="Pilih kota"><option value="">Pilih kota terdekat</option>${KOTA.map((k,i)=>`<option value="${i}">${k[0]}</option>`).join('')}</select><small>Untuk jadwal sholat. Lokasi hanya disimpan di perangkat ini.</small>`;
+kirim.before(kotak);
+const [tombol,pilih_,ket]=kotak.children;
+const beres=()=>{tombol.textContent='✓ Lokasi aktif';tombol.className='ok';ket.textContent=D.lok.nama};
+const bukaPilihan=()=>{if(!el_('dNama').open){el_('iNama').value=D.nama;el_('bBatalNama').hidden=false;el_('dNama').showModal()}kotak.hidden=false;pilih_.hidden=false;ket.textContent='Lokasi tidak bisa diakses. Izinkan di pengaturan browser, atau pilih kota.'};
+tombol.onclick=()=>{ket.textContent='Mencari lokasi…';minta(beres,bukaPilihan)};
+pilih_.onchange=()=>{const k=KOTA[pilih_.value];if(k){simpanLok({nama:k[0],lat:k[1],lng:k[2],tz:k[3]});beres()}};
+if(baru&&!D.lok)kotak.hidden=false;
+const asli=form.onsubmit;
+form.onsubmit=e=>{
+  e.preventDefault();
+  if(baru&&!D.lok&&el_('iNama').value.trim()){ket.textContent='Aktifkan lokasi dulu, ya.';minta(()=>{beres();asli(e)},bukaPilihan);return}
+  asli(e);
+};
+gambar();setInterval(gambar,30000);
+})();
+</script>
 </body></html>
