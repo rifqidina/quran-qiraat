@@ -1154,6 +1154,7 @@ function rapikan(prog){
     if(!v||!MUSHAF.some(x=>x.id===id&&x.file))continue;
     hasil[id]={p:Number.isInteger(v.p)&&v.p>0&&v.p<=604?v.p:1,dibaca:[...new Set((Array.isArray(v.dibaca)?v.dibaca:[]).filter(n=>Number.isInteger(n)&&n>0&&n<=604))],target:/^\d{4}-\d\d-\d\d$/.test(v.target)?v.target:'',t:+v.t||0};
     if(/^\d{4}-\d\d-\d\d$/.test(v.mulai)&&v.dari>0&&v.dari<=604)Object.assign(hasil[id],{mulai:v.mulai,dari:+v.dari,durasi:String(v.durasi||'30h')});
+    if(hasil[id].mulai)Object.assign(hasil[id],{jauh:Number.isInteger(v.jauh)&&v.jauh>=0&&v.jauh<=604?v.jauh:hasil[id].p,catat:v.catat});
   }
   return hasil;
 }
@@ -1195,10 +1196,20 @@ function hitungStreak(){
   }
   return streak;
 }
+// target kumulatif per mushaf: kekurangan hari sebelumnya otomatis terbawa
+function hitungTarget(g){
+  const hr=s=>new Date(s+'T00:00'), kini=new Date().setHours(0,0,0,0);
+  const durasi=Math.round((hr(g.target)-hr(g.mulai))/864e5)+1;
+  const ke=Math.max(Math.round((kini-hr(g.mulai))/864e5)+1,1);
+  const wajib=Math.min(g.dari-1+Math.ceil((605-g.dari)/durasi)*ke,604);
+  const awal=g.catat?.t===tglKey()?g.catat.p:g.jauh;
+  return {lewat:ke>durasi,sisaHari:durasi-ke+1,beban:Math.max(wajib-awal,0),terbaca:Math.max(g.jauh-awal,0),kurang:Math.max(wajib-g.jauh,0),sisa:604-g.jauh};
+}
 function infoTarget(id){
   const g=D.prog[id], sisa=g.dari?604-g.p:604-g.dibaca.length;
   if(!sisa)return 'Alhamdulillah, sudah khatam.';
   if(!g.target)return '';
+  if(g.mulai){const h=hitungTarget(g);return !h.sisa?'Alhamdulillah, sudah khatam.':h.lewat?`Target sudah lewat. Sisa ${h.sisa} halaman.`:`Target: ${h.beban} halaman hari ini (${h.sisaHari} hari lagi)`}
   const hari=Math.round((new Date(g.target+'T00:00')-Math.max(new Date().setHours(0,0,0,0),g.mulai?+new Date(g.mulai+'T00:00'):0))/864e5)+1;
   return hari>0?`Target: ${Math.ceil(sisa/hari)} halaman per hari (${hari} hari lagi)`:`Target sudah lewat. Sisa ${sisa} halaman.`;
 }
@@ -1253,7 +1264,7 @@ function aturTarget(id){
     if(!tgl.value){tgl.focus();return}
     const awal=+dari.value, akhir=new Date(tgl.value+'T00:00');
     akhir.setDate(akhir.getDate()+parseInt(durasi,10)-1);
-    Object.assign(g,{mulai:tgl.value,dari:awal,durasi,target:tglKey(akhir),p:awal,t:Date.now()});
+    Object.assign(g,{mulai:tgl.value,dari:awal,durasi,target:tglKey(akhir),p:awal,jauh:awal-1,catat:null,t:Date.now()});
     D.prog[id]=g; simpan(); $('dlg').close(); $('lembar').close(); beranda(); buka(id,awal);
   }});
   isi.replaceChildren(
@@ -1296,7 +1307,7 @@ function isiProgres(){
 
   const dek=el('div',{className:'dek'});
   ids.forEach((id,i)=>{
-    const g=D.prog[id], x=mushaf(id), n=g.dibaca.length, pc=Math.floor(g.p/6.04), sisa=g.dari?604-g.p:604-n;
+    const g=D.prog[id], x=mushaf(id), n=g.dibaca.length, pc=Math.floor(g.p/6.04), h=g.target&&g.mulai?hitungTarget(g):null, sisa=h?h.sisa:g.dari?604-g.p:604-n;
     const hari=g.target?Math.round((new Date(g.target+'T00:00')-Math.max(new Date().setHours(0,0,0,0),g.mulai?+new Date(g.mulai+'T00:00'):0))/864e5)+1:0;
 
       const d=el('div',{className:'prog'});
@@ -1325,15 +1336,15 @@ function isiProgres(){
         );
         targetBox.append(targetTxt);
       }else if(g.target){
-        const per=hari>0?Math.ceil(sisa/hari):0, kurang=Math.max(per-hariIni,0), beres=per>0&&!kurang;
+        const per=h?(h.lewat?0:h.beban):hari>0?Math.ceil(sisa/hari):0, terbaca=h?h.terbaca:hariIni, kurang=h?h.kurang:Math.max(per-hariIni,0), lewat=h?h.lewat:!per, beres=!lewat&&!kurang;
         const cincin=el('button',{type:'button',className:'th-cincin'+(beres?' beres':''),onclick:()=>buka(id,g.p)});
-        cincin.style.setProperty('--p',per?Math.min(hariIni/per,1)*100:0);
-        cincin.append(el('span',{textContent:beres?'✓':String(per?kurang:sisa)}));
+        cincin.style.setProperty('--p',beres?100:per?Math.min(terbaca/per,1)*100:0);
+        cincin.append(el('span',{textContent:beres?'✓':String(lewat?sisa:kurang)}));
         cincin.setAttribute('aria-label','Lanjutkan membaca');
         targetTxt.className='min-w-0 flex-1';
         targetTxt.append(
-          el('b',{className:'block text-label-md text-white tabular-nums',textContent:!per?`Target lewat · Sisa ${sisa} hal.`:beres?'Alhamdulillah, target hari ini terpenuhi':`Hari ini kurang ${kurang} halaman`}),
-          el('small',{className:'block whitespace-pre-line text-label-sm text-white/75',textContent:per?`Terbaca ${hariIni} dari ${per} hal.\nKhatam ${formatTanggal(g.target)}`:`Khatam ${formatTanggal(g.target)}`})
+          el('b',{className:'block text-label-md text-white tabular-nums',textContent:lewat?`Target lewat · Sisa ${sisa} hal.`:beres?'Alhamdulillah, target hari ini terpenuhi':`${per} hal/hari, kurang ${kurang} halaman`}),
+          el('small',{className:'block whitespace-pre-line text-label-sm text-white/75',textContent:beres&&per?`Terbaca ${terbaca} dari ${per} hal.\nKhatam ${formatTanggal(g.target)}`:`Khatam ${formatTanggal(g.target)}`})
         );
         targetBox.append(cincin,targetTxt,el('button',{type:'button',className:'min-h-9 px-3 py-1 rounded-full bg-white/15 text-white text-label-sm font-semibold border-0 cursor-pointer flex-none',textContent:'Ubah',onclick:()=>aturTarget(id)}));
       }else{
@@ -1584,6 +1595,7 @@ async function ke(p){
     $('status').textContent=''; k.parentElement.scrollTop=0; $('muat').hidden=true; tandaHalaman(false); $('bKhatam').hidden=hal!==604;
     if(hal>0){
       const g=D.prog[m.id]??={p:hal,dibaca:[],target:'',t:0}; g.p=hal; g.t=Date.now(); surahId=m.id; simpan();
+      if(g.mulai){const t=tglKey(); if(g.catat?.t!==t)g.catat={t,p:g.jauh??hal}; g.jauh=Math.max(g.jauh??hal,hal)}
       const ada=new Set(g.dibaca), tk=tglKey(); for(let n=1;n<=hal;n++)if(!ada.has(n)){g.dibaca.push(n);D.harian[tk]=(D.harian[tk]||0)+1} simpan();
     }
   }catch(e){if(e.name!=='RenderingCancelledException'){$('muat').hidden=true;tandaHalaman(false);$('status').textContent='Halaman gagal dimuat. Coba lagi.';console.error(e)}}
